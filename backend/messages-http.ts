@@ -20,6 +20,5 @@ export function handleMessagingError(error: unknown) {
     return NextResponse.json({ error: error.message, code: error.code }, { status: error.status })
   }
 
-  console.error('Messaging route error:', error)
   return NextResponse.json({ error: 'Internal server error', code: 'internal_error' }, { status: 500 })
 }

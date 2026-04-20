@@ -12,11 +12,14 @@ interface StreamActivity {
   message?: string;
 }
 
+const traceId = () => Math.random().toString(36).substring(7)
+
 export async function GET() {
+  const requestTrace = traceId()
   const { userId } = await auth();
 
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized", trace: requestTrace }, { status: 401 });
   }
 
   try {
@@ -34,23 +37,23 @@ export async function GET() {
     return NextResponse.json({ activities: data.results || [] });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to fetch Stream feed";
-    console.error("Stream feed GET error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message, trace: requestTrace }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
+  const requestTrace = traceId()
   const { userId } = await auth();
 
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized", trace: requestTrace }, { status: 401 });
   }
 
   try {
     const { message } = (await request.json()) as { message?: string };
 
     if (!message?.trim()) {
-      return NextResponse.json({ error: "Message is required" }, { status: 400 });
+      return NextResponse.json({ error: "Message is required", trace: requestTrace }, { status: 400 });
     }
 
     const { apiKey, apiSecret, feedGroup, feedId } = getStreamConfig();
@@ -72,7 +75,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ activity: data.activity }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to post to Stream feed";
-    console.error("Stream feed POST error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message, trace: requestTrace }, { status: 500 });
   }
 }

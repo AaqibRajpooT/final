@@ -4,19 +4,22 @@ import { resolveAuthenticatedUserId } from '@/backend/auth/request-auth'
 
 export const dynamic = 'force-dynamic'
 
+const traceId = () => Math.random().toString(36).substring(7)
+
 export async function POST(request: Request) {
+  const requestTrace = traceId()
   try {
     const supabase = await createClient()
     const userId = await resolveAuthenticatedUserId(request)
 
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: 'Unauthorized', trace: requestTrace }, { status: 401 })
     }
 
     const { postId } = await request.json()
 
     if (!postId) {
-      return NextResponse.json({ error: 'Post ID is required' }, { status: 400 })
+      return NextResponse.json({ error: 'Post ID is required', trace: requestTrace }, { status: 400 })
     }
 
     const { error } = await supabase
@@ -32,24 +35,25 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, actor_user_id: userId })
   } catch (error) {
-    console.error('Error bookmarking post:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    const requestTrace = traceId()
+    return NextResponse.json({ error: 'Internal server error', trace: requestTrace }, { status: 500 })
   }
 }
 
 export async function DELETE(request: Request) {
+  const requestTrace = traceId()
   try {
     const supabase = await createClient()
     const userId = await resolveAuthenticatedUserId(request)
 
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: 'Unauthorized', trace: requestTrace }, { status: 401 })
     }
 
     const { postId } = await request.json()
 
     if (!postId) {
-      return NextResponse.json({ error: 'Post ID is required' }, { status: 400 })
+      return NextResponse.json({ error: 'Post ID is required', trace: requestTrace }, { status: 400 })
     }
 
     const { error } = await supabase
@@ -64,7 +68,7 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true, actor_user_id: userId })
   } catch (error) {
-    console.error('Error unbookmarking post:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    const requestTrace = traceId()
+    return NextResponse.json({ error: 'Internal server error', trace: requestTrace }, { status: 500 })
   }
 }

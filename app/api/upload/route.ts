@@ -4,7 +4,10 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { resolveAuthenticatedUserId } from '@/backend/auth/request-auth'
 import { getFeedUploadRule } from '@/lib/feed/media'
 
+const traceId = () => Math.random().toString(36).substring(7)
+
 export async function POST(request: NextRequest) {
+  const requestTrace = traceId()
   try {
     await createClient()
     const userId = await resolveAuthenticatedUserId(request)
@@ -40,10 +43,19 @@ export async function POST(request: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    await supabaseAdmin.storage.createBucket('attachments', {
+    // Create bucket if it doesn't exist
+    const { error: bucketError } = await supabaseAdmin.storage.createBucket('attachments', {
       public: true,
       fileSizeLimit: uploadRule.maxSize,
-    }).catch(() => {})
+    })
+    
+    // Bucket already exists error is acceptable (409), others should be handled
+    if (bucketError && bucketError.message !== 'The resource already exists') {
+      return NextResponse.json(
+        { error: 'Storage configuration error', trace: requestTrace },
+        { status: 500 }
+      )
+    }
 
     const timestamp = Date.now()
     const extension = file.name.includes('.') ? file.name.split('.').pop() : undefined
@@ -59,8 +71,10 @@ export async function POST(request: NextRequest) {
       })
 
     if (uploadError) {
-      console.error('Supabase storage upload error:', uploadError)
-      return NextResponse.json({ error: 'Failed to upload to storage: ' + uploadError.message }, { status: 500 })
+      return NextResponse.json(
+        { error: 'Failed to upload to storage', trace: requestTrace },
+        { status: 500 }
+      )
     }
 
     const { data: { publicUrl } } = supabaseAdmin.storage
@@ -80,7 +94,9 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (error) {
-    console.error('Upload error:', error)
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Upload failed', trace: requestTrace },
+      { status: 500 }
+    )
   }
 }

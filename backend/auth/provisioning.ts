@@ -321,7 +321,6 @@ export async function provisionMemberAccount(args: {
   try {
     clerkUser = (await clerk.users.getUser(args.userId)) as ClerkUserLike;
   } catch (error) {
-    console.error("Clerk user fetch failed in provisioning:", error);
     // If we can't fetch the user from Clerk, we can't reliably provision.
     // However, if we're hitting a 403 or network issue, an Internal Server Error is better than a crash.
     throw new ProvisioningError(
@@ -341,9 +340,8 @@ export async function provisionMemberAccount(args: {
       await clerk.emailAddresses.updateEmailAddress(primaryEmail.id!, {
         verified: true,
       });
-      console.log(`Manually verified Clerk email for user ${args.userId} to avoid quota issues.`);
     } catch (err) {
-      console.warn("Failed to manually verify Clerk email (non-blocking):", err);
+      // Non-blocking: Email verification failure should not stop provisioning
     }
   }
 
@@ -427,9 +425,7 @@ export async function provisionMemberAccount(args: {
       .eq("email", nextProfilePayload.email)
       .neq("id", args.userId)
       .then(({ error }) => {
-        if (error) {
-          console.warn("Failed to deactivate duplicate profiles:", error);
-        }
+        // Non-blocking: Duplicate deactivation should not affect provisioning
       });
   }
 
@@ -459,7 +455,7 @@ export async function provisionMemberAccount(args: {
   try {
     organizationInfo = await ensureDefaultOrganization(clerk, args.userId);
   } catch (error) {
-    console.warn("Failed to assign default organization (non-blocking):", error);
+    // Non-blocking: Organization assignment failure should not affect provisioning
   }
 
   const normalizedProfile = provisionedProfile as ProvisionedProfile;

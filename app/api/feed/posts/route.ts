@@ -249,7 +249,7 @@ export async function GET(request: Request) {
     try {
       hiddenUsers = await getMutedAndBlockedUserIds(supabase, userId)
     } catch (error) {
-      console.error('Safety check failed, falling back to empty blocklist', error)
+      // Safety check failed, falling back to empty blocklist; still allow feed to load
     }
 
     const { pagePosts, nextCursor } = await fetchFilteredPosts({

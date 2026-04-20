@@ -4,12 +4,21 @@ import { WebhookEvent } from "@clerk/nextjs/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { provisionMemberAccount } from "@/backend/auth/provisioning";
 
+const traceId = () => Math.random().toString(36).substring(7)
+
+// Simple in-memory idempotency cache (in production, use Redis)
+const processedWebhooks = new Set<string>()
+const MAX_CACHE_SIZE = 1000
+
 export async function POST(req: Request) {
+  const requestTrace = traceId()
   const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
 
   if (!WEBHOOK_SECRET) {
-    console.error("Missing CLERK_WEBHOOK_SECRET environment variable");
-    return new Response("Webhook secret not configured", { status: 500 });
+    return new Response(
+      JSON.stringify({ error: "Webhook secret not configured", trace: requestTrace }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 
   const headerPayload = await headers();
@@ -18,7 +27,18 @@ export async function POST(req: Request) {
   const svix_signature = headerPayload.get("svix-signature");
 
   if (!svix_id || !svix_timestamp || !svix_signature) {
-    return new Response("Error: Missing svix headers", { status: 400 });
+    return new Response(
+      JSON.stringify({ error: "Missing svix headers", trace: requestTrace }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
+  // Check idempotency
+  if (processedWebhooks.has(svix_id)) {
+    return new Response(
+      JSON.stringify({ message: "Webhook already processed", trace: requestTrace }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
   }
 
   const payload = await req.json();
@@ -34,8 +54,10 @@ export async function POST(req: Request) {
       "svix-signature": svix_signature,
     }) as WebhookEvent;
   } catch (error) {
-    console.error("Error verifying webhook:", error);
-    return new Response("Error verifying webhook", { status: 400 });
+    return new Response(
+      JSON.stringify({ error: "Invalid webhook signature", trace: requestTrace }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
   }
 
   try {
@@ -48,14 +70,28 @@ export async function POST(req: Request) {
       const { error } = await supabase.from("profiles").delete().eq("id", evt.data.id);
 
       if (error) {
-        console.error("Error deleting profile:", error);
-        return new Response("Error deleting user from database", { status: 500 });
+        return new Response(
+          JSON.stringify({ error: "Failed to delete profile", trace: requestTrace }),
+          { status: 500, headers: { "Content-Type": "application/json" } }
+        );
       }
     }
 
-    return new Response("Webhook processed successfully", { status: 200 });
+    // Mark as processed for idempotency
+    processedWebhooks.add(svix_id);
+    if (processedWebhooks.size > MAX_CACHE_SIZE) {
+      const first = processedWebhooks.values().next().value;
+      if (first) processedWebhooks.delete(first);
+    }
+
+    return new Response(
+      JSON.stringify({ message: "Webhook processed successfully", trace: requestTrace }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
   } catch (error) {
-    console.error("Error processing webhook:", error);
-    return new Response("Error processing webhook", { status: 500 });
+    return new Response(
+      JSON.stringify({ error: "Failed to process webhook", trace: requestTrace }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 }

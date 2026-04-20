@@ -101,7 +101,6 @@ export async function PATCH(
       .eq("id", targetUserId);
 
     if (updateError) {
-      console.error("Error updating user role:", updateError);
       return NextResponse.json({ error: "Failed to update role" }, { status: 500 });
     }
 
@@ -110,7 +109,6 @@ export async function PATCH(
       message: `User role updated to ${newRole}` 
     });
   } catch (error) {
-    console.error("Error in role update API:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

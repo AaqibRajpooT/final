@@ -3,7 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { ProvisioningError, provisionMemberAccount } from "@/backend/auth/provisioning";
 import { normalizeClerkRole } from "@/lib/auth/clerk-rbac";
 
+const traceId = () => Math.random().toString(36).substring(7)
+
 export async function POST(request: NextRequest) {
+  const requestTrace = traceId()
   try {
     let rawUserId: string | null = null;
     let organizationRole: string | null = null;
@@ -16,7 +19,7 @@ export async function POST(request: NextRequest) {
         const decoded = await verifyToken(tokenHeader, { secretKey: process.env.CLERK_SECRET_KEY });
         rawUserId = decoded.sub;
       } catch (err) {
-        console.warn("Invalid x-onboarding-token", err);
+        // Invalid token; continue to auth fallback
       }
     }
 
@@ -26,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!rawUserId) {
-      return NextResponse.json({ error: "Unauthorized (Session could not be verified)" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized (Session could not be verified)", trace: requestTrace }, { status: 401 });
     }
 
     const userId = rawUserId;
@@ -56,12 +59,12 @@ export async function POST(request: NextRequest) {
         {
           error: error.message,
           suggestedUsername: error.suggestedUsername,
+          trace: requestTrace,
         },
         { status: error.status }
       );
     }
 
-    console.error("Unexpected onboarding provisioning error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Internal server error", trace: requestTrace }, { status: 500 });
   }
 }

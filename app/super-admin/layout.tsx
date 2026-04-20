@@ -147,7 +147,7 @@ function SidebarContent({ pathname }: { pathname: string }) {
           <nav className="space-y-0.5 px-3 py-3">
             {sidebarItems.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/super-admin" && pathname.startsWith(item.href));
-              const badgeCount = getBadgeCount(item);
+              const badgeCount = getBadgeValue(item);
 
               return (
                 <Link
@@ -269,7 +269,7 @@ function SidebarContent({ pathname }: { pathname: string }) {
           <nav className="space-y-1 px-3 py-3">
             {sidebarItems.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/super-admin" && pathname.startsWith(item.href));
-              const badgeCount = getBadgeCount(item);
+              const badgeCount = getBadgeValue(item);
 
               return (
                 <Link
@@ -334,47 +334,6 @@ function SidebarContent({ pathname }: { pathname: string }) {
         </div>
       </div>
     </>
-  );
-          })}
-        </nav>
-      </ScrollArea>
-
-      {/* Footer Section */}
-      <div className="shrink-0 space-y-1 border-t border-sidebar-border/40 bg-sidebar-accent/40 p-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start h-8 text-sidebar-foreground/70 hover:bg-sidebar-accent/80 hover:text-sidebar-foreground transition-colors text-xs"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        >
-          {theme === "dark" ? (
-            <Sun className="mr-2 h-3.5 w-3.5" />
-          ) : (
-            <Moon className="mr-2 h-3.5 w-3.5" />
-          )}
-          <span>{theme === "dark" ? "Light" : "Dark"}</span>
-        </Button>
-        <Link href="/">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start h-8 text-sidebar-foreground/70 hover:bg-sidebar-accent/80 hover:text-sidebar-foreground transition-colors text-xs"
-          >
-            <ChevronLeft className="mr-2 h-3.5 w-3.5" />
-            <span>Back</span>
-          </Button>
-        </Link>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start h-8 text-destructive/80 hover:bg-destructive/10 hover:text-destructive transition-colors text-xs"
-          onClick={() => signOut()}
-        >
-          <LogOut className="mr-2 h-3.5 w-3.5" />
-          <span>Sign Out</span>
-        </Button>
-      </div>
-    </div>
   );
 }
 

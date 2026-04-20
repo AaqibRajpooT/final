@@ -141,29 +141,10 @@ function OnboardingContent() {
           const data = await response.json();
           setMosques(data.mosques || []);
         } else {
-          // Fallback to mock data if API fails
-          const { mockMosques } = await import("@/lib/data/mock-data");
-          setMosques(mockMosques.map(m => ({
-            id: m.id,
-            name: m.name,
-            city: m.city,
-            state: m.state
-          })));
+          setPageError("Failed to load mosques. Please refresh the page and try again.");
         }
       } catch (error) {
-        console.error("Failed to fetch mosques:", error);
-        // Fallback to mock data
-        try {
-          const { mockMosques } = await import("@/lib/data/mock-data");
-          setMosques(mockMosques.map(m => ({
-            id: m.id,
-            name: m.name,
-            city: m.city,
-            state: m.state
-          })));
-        } catch (fallbackError) {
-          console.error("Failed to load mock data:", fallbackError);
-        }
+        setPageError("Failed to load mosques. Please refresh the page and try again.");
       } finally {
         setLoadingMosques(false);
       }
