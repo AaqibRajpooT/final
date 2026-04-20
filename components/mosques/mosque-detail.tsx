@@ -204,10 +204,10 @@ export function MosqueDetail({ data }: MosqueDetailProps) {
           <StatCard label="Completed Donations" value={stats.completedDonations} tone="amber" />
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_360px]">
+        <div className="grid gap-8 grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,2fr)_360px]">
           <div className="space-y-6">
             <Tabs defaultValue="overview" className="w-full">
-              <div className="sticky top-[64px] z-20 border-b border-border/50 bg-background/90 px-4 pb-2 pt-1 backdrop-blur sm:rounded-2xl sm:border sm:bg-muted/30 sm:p-2 lg:static overflow-x-auto">
+              <div className="sticky top-16 md:top-20 lg:top-24 z-20 border-b border-border/50 bg-background/90 px-3 sm:px-4 pb-2 pt-1 backdrop-blur sm:rounded-2xl sm:border sm:bg-muted/30 sm:p-2 lg:static overflow-x-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary/20">
                 <TabsList className="inline-flex h-auto min-w-full gap-1 bg-transparent p-0 sm:min-w-0">
                   <PrimaryTab value="overview" label="Overview" />
                   <PrimaryTab value="people" label="People" />
@@ -629,17 +629,17 @@ export function MosqueDetail({ data }: MosqueDetailProps) {
           </div>
 
           <div className="space-y-6">
-            <Card className="rounded-2xl border-border/40 shadow-elevation-md lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-120px)] overflow-y-auto">
+            <Card className="rounded-2xl border-border/40 shadow-elevation-md md:sticky md:top-20 lg:top-24 md:max-h-[calc(100vh-240px)] lg:max-h-[calc(100vh-160px)] overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary/20 hover:scrollbar-thumb-primary/40">
               <div className="relative">
                 {/* Premium gradient header with decorative accent */}
-                <div className="bg-gradient-to-r from-primary/8 via-transparent to-accent/5 border-b border-border/30 p-5">
+                <div className="bg-gradient-to-r from-primary/8 via-transparent to-accent/5 border-b border-border/30 p-4 sm:p-5">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/15 border border-primary/20">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/15 border border-primary/20 flex-shrink-0">
                       <Clock className="h-5 w-5 text-primary" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground tracking-tight">Prayer Times</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-foreground tracking-tight text-sm md:text-base">Prayer Times</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
                         {prayerDateLabel 
                           ? prayerDateIsToday 
                             ? `Today • ${prayerDateLabel}`
@@ -650,7 +650,7 @@ export function MosqueDetail({ data }: MosqueDetailProps) {
                   </div>
                 </div>
 
-                <CardContent className="p-4">
+                <CardContent className="p-3 sm:p-4">
                   {prayerTimes ? (
                     <div className="space-y-2.5">
                       <QuickPrayerRow label="Fajr" value={prayerTimes.fajr_iqama || prayerTimes.fajr_adhan} />

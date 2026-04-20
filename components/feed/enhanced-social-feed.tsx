@@ -1217,11 +1217,11 @@ export function EnhancedSocialFeed() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
-      <aside className="hidden xl:block">
-        <div className="sticky top-20 space-y-4 max-h-[calc(100vh-80px)] overflow-y-auto">
+    <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <aside className="hidden md:block">
+        <div className="sticky top-16 md:top-20 lg:top-24 space-y-4 max-h-[calc(100vh-200px)] md:max-h-[calc(100vh-180px)] lg:max-h-[calc(100vh-120px)] overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-primary/20 hover:scrollbar-thumb-primary/40">
           <Card className="border-border/60 shadow-sm">
-            <CardContent className="space-y-4 p-5">
+            <CardContent className="space-y-4 p-3 sm:p-4 md:p-4 lg:p-5">
               <div className="flex items-center gap-3">
                 <Avatar className="h-12 w-12">
                   <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || 'You'} />
@@ -1236,7 +1236,7 @@ export function EnhancedSocialFeed() {
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <RoleBadge role={resolvedRole || profile?.role} />
-                  {profileProfession ? <Badge variant="outline" className="rounded-full">{profileProfession}</Badge> : null}
+                  {profileProfession ? <Badge variant="outline" className="rounded-full text-xs md:text-sm">{profileProfession}</Badge> : null}
                 </div>
                 <p className="text-sm leading-6 text-muted-foreground">
                   {profile?.bio || 'Your profile summary stays here while the main column focuses on the conversation.'}
@@ -1258,21 +1258,21 @@ export function EnhancedSocialFeed() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm text-muted-foreground">
+              <div className="rounded-2xl border border-border/60 bg-background px-3 sm:px-4 py-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2 font-medium text-foreground">
                   <CalendarDays className="h-4 w-4" />
                   Joined
                 </div>
-                <p className="mt-1">
+                <p className="mt-1 text-sm">
                   {profile?.created_at ? new Date(profile.created_at).toLocaleDateString() : 'Profile active'}
                 </p>
               </div>
 
               <div className="flex gap-2">
-                <Button asChild className="flex-1 rounded-full">
+                <Button asChild className="flex-1 rounded-full text-sm">
                   <Link href="/profile">View profile</Link>
                 </Button>
-                <Button asChild variant="outline" className="flex-1 rounded-full">
+                <Button asChild variant="outline" className="flex-1 rounded-full text-sm">
                   <Link href="/settings">Settings</Link>
                 </Button>
               </div>
@@ -1501,24 +1501,24 @@ export function EnhancedSocialFeed() {
         </div>
       </main>
 
-      <aside className="hidden xl:block">
-        <Card className="sticky top-20 border-border/60 shadow-sm">
+      <aside className="hidden md:block">
+        <Card className="sticky top-16 md:top-20 lg:top-24 border-border/60 shadow-sm">
           <CardHeader className="space-y-3 border-b border-border/60 pb-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">Members</h2>
-                <p className="text-sm text-muted-foreground">Online members stay pinned to the top while the list stays calm.</p>
+                <h2 className="text-base md:text-lg font-semibold">Members</h2>
+                <p className="text-xs md:text-sm text-muted-foreground">Online members stay pinned to the top while the list stays calm.</p>
               </div>
-              <Badge variant="secondary" className="rounded-full">
+              <Badge variant="secondary" className="rounded-full text-xs">
                 {onlineMemberCount} online
               </Badge>
             </div>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search members" className="rounded-full pl-9" />
+              <Input value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Search members" className="rounded-full pl-9 text-sm" />
             </div>
           </CardHeader>
-          <ScrollArea className="h-[calc(100vh-220px)]">
+          <ScrollArea className="h-[calc(100vh-320px)] md:h-[calc(100vh-300px)] lg:h-[calc(100vh-260px)]">
             <div className="space-y-1 p-3">
               {memberRows.length === 0 ? (
                 <p className="rounded-2xl px-3 py-6 text-center text-sm text-muted-foreground">No members match that search.</p>
