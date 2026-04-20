@@ -207,7 +207,7 @@ export function MosqueDetail({ data }: MosqueDetailProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_360px]">
           <div className="space-y-6">
             <Tabs defaultValue="overview" className="w-full">
-              <div className="sticky top-[64px] z-20 -mx-4 overflow-x-auto border-b border-border/50 bg-background/90 px-4 pb-2 pt-1 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:bg-muted/30 sm:p-2 lg:static">
+              <div className="sticky top-[64px] z-20 border-b border-border/50 bg-background/90 px-4 pb-2 pt-1 backdrop-blur sm:rounded-2xl sm:border sm:bg-muted/30 sm:p-2 lg:static overflow-x-auto">
                 <TabsList className="inline-flex h-auto min-w-full gap-1 bg-transparent p-0 sm:min-w-0">
                   <PrimaryTab value="overview" label="Overview" />
                   <PrimaryTab value="people" label="People" />
@@ -629,7 +629,7 @@ export function MosqueDetail({ data }: MosqueDetailProps) {
           </div>
 
           <div className="space-y-6">
-            <Card className="rounded-2xl border-border/40 shadow-elevation-md lg:sticky lg:top-[88px] overflow-hidden">
+            <Card className="rounded-2xl border-border/40 shadow-elevation-md lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-120px)] overflow-y-auto">
               <div className="relative">
                 {/* Premium gradient header with decorative accent */}
                 <div className="bg-gradient-to-r from-primary/8 via-transparent to-accent/5 border-b border-border/30 p-5">

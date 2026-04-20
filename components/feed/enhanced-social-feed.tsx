@@ -1219,7 +1219,7 @@ export function EnhancedSocialFeed() {
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
       <aside className="hidden xl:block">
-        <div className="sticky top-20 space-y-4">
+        <div className="sticky top-20 space-y-4 max-h-[calc(100vh-80px)] overflow-y-auto">
           <Card className="border-border/60 shadow-sm">
             <CardContent className="space-y-4 p-5">
               <div className="flex items-center gap-3">
